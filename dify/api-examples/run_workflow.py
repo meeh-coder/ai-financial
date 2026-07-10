@@ -1,24 +1,16 @@
 #!/usr/bin/env python3
 """
-本地 Dify 工作流调用示例（支持四图分开 / File List 合并）
+本地 Dify 工作流调用（方案 A：chart_images File List）
 
 用法:
   export DIFY_BASE_URL=http://localhost
   export DIFY_API_KEY=app-xxxxxxxx
 
-  # 四图分开（chart_15m ~ chart_1d）
-  python run_workflow.py --mode separate \\
-    --chart-15m ./charts/xau_15m.png \\
-    --chart-1h ./charts/xau_1h.png \\
-    --chart-4h ./charts/xau_4h.png \\
-    --chart-1d ./charts/xau_1d.png
-
-  # 合并为 File List（chart_images + chart_labels）
-  python run_workflow.py --mode merged \\
+  python run_workflow.py \\
     --charts ./charts/xau_15m.png ./charts/xau_1h.png ./charts/xau_4h.png ./charts/xau_1d.png
 
-  # 只打印请求体，不实际调用
-  python run_workflow.py --mode merged --dry-run --charts ./charts/*.png
+  # 只打印请求体
+  python run_workflow.py --dry-run --charts ./charts/*.png
 """
 
 from __future__ import annotations
@@ -61,31 +53,11 @@ def file_ref(upload_id: str) -> dict:
 
 
 def load_text_json(path: Path) -> str:
-    """读取 JSON 文件并压缩为 API 所需的字符串"""
     obj = json.loads(path.read_text(encoding="utf-8"))
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
-def build_inputs_separate(
-    kline_json: str,
-    position_json: str,
-    chart_ids: dict[str, str],
-    risk_profile: str,
-    max_risk_pct: float,
-) -> dict:
-    return {
-        "kline_json": kline_json,
-        "position_json": position_json,
-        "chart_15m": file_ref(chart_ids["15m"]),
-        "chart_1h": file_ref(chart_ids["1h"]),
-        "chart_4h": file_ref(chart_ids["4h"]),
-        "chart_1d": file_ref(chart_ids["1d"]),
-        "risk_profile": risk_profile,
-        "max_risk_pct": max_risk_pct,
-    }
-
-
-def build_inputs_merged(
+def build_inputs(
     kline_json: str,
     position_json: str,
     chart_ids: list[str],
@@ -120,30 +92,21 @@ def run_workflow(inputs: dict) -> dict:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="调用 Dify 黄金交易工作流")
-    parser.add_argument(
-        "--mode",
-        choices=["separate", "merged"],
-        default="merged",
-        help="separate=四个 chart_* 变量; merged=chart_images File List",
-    )
+    parser = argparse.ArgumentParser(description="调用 Dify 黄金交易工作流（方案 A）")
     parser.add_argument("--kline", type=Path, default=ROOT / "sample_kline.json")
     parser.add_argument("--position", type=Path, default=ROOT / "sample_position.json")
-    parser.add_argument("--chart-15m", type=Path, help="15m 截图（separate 模式）")
-    parser.add_argument("--chart-1h", type=Path, help="1h 截图（separate 模式）")
-    parser.add_argument("--chart-4h", type=Path, help="4h 截图（separate 模式）")
-    parser.add_argument("--chart-1d", type=Path, help="1d 截图（separate 模式）")
     parser.add_argument(
         "--charts",
-        nargs="+",
+        nargs=4,
         type=Path,
-        help="按 15m/1h/4h/1d 顺序传 4 张图（merged 模式）",
+        metavar="PNG",
+        help="按 15m 1h 4h 1d 顺序传 4 张截图",
     )
     parser.add_argument(
         "--labels",
-        nargs="+",
+        nargs=4,
         default=DEFAULT_LABELS,
-        help='周期标签，默认: 15m 1h 4h 1d',
+        help="周期标签，默认: 15m 1h 4h 1d",
     )
     parser.add_argument("--risk-profile", default="balanced")
     parser.add_argument("--max-risk-pct", type=float, default=2.0)
@@ -154,53 +117,27 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
+    if not args.charts:
+        print("必须提供 4 张图: --charts 15m.png 1h.png 4h.png 1d.png", file=sys.stderr)
+        sys.exit(1)
+
     kline_json = load_text_json(args.kline)
     position_json = load_text_json(args.position)
 
-    if args.mode == "separate":
-        paths = {
-            "15m": args.chart_15m,
-            "1h": args.chart_1h,
-            "4h": args.chart_4h,
-            "1d": args.chart_1d,
-        }
-        if not all(paths.values()):
-            print("separate 模式需要 --chart-15m --chart-1h --chart-4h --chart-1d", file=sys.stderr)
-            sys.exit(1)
-        if args.dry_run:
-            chart_ids = {k: f"<upload-id-{k}>" for k in paths}
-        else:
-            if not API_KEY:
-                print("请设置 DIFY_API_KEY", file=sys.stderr)
-                sys.exit(1)
-            chart_ids = {k: upload_image(p) for k, p in paths.items()}
-        inputs = build_inputs_separate(
-            kline_json, position_json, chart_ids, args.risk_profile, args.max_risk_pct
-        )
+    if args.dry_run:
+        chart_ids = [f"<upload-id-{label}>" for label in args.labels]
     else:
-        if not args.charts or len(args.charts) != 4:
-            print("merged 模式需要 --charts 后跟 4 张图片路径", file=sys.stderr)
+        if not API_KEY:
+            print("请设置 DIFY_API_KEY", file=sys.stderr)
             sys.exit(1)
-        if len(args.labels) != 4:
-            print("--labels 必须 4 个，与 --charts 一一对应", file=sys.stderr)
-            sys.exit(1)
-        if args.dry_run:
-            chart_ids = [f"<upload-id-{i}>" for i in range(4)]
-        else:
-            if not API_KEY:
-                print("请设置 DIFY_API_KEY", file=sys.stderr)
-                sys.exit(1)
-            chart_ids = [upload_image(p) for p in args.charts]
-        inputs = build_inputs_merged(
-            kline_json, position_json, chart_ids, args.labels, args.risk_profile, args.max_risk_pct
-        )
+        chart_ids = [upload_image(p) for p in args.charts]
 
-    payload = {
-        "inputs": inputs,
-        "response_mode": "blocking",
-        "user": USER_ID,
-    }
+    inputs = build_inputs(
+        kline_json, position_json, chart_ids, list(args.labels),
+        args.risk_profile, args.max_risk_pct,
+    )
 
+    payload = {"inputs": inputs, "response_mode": "blocking", "user": USER_ID}
     print(json.dumps(payload, ensure_ascii=False, indent=2))
 
     if args.dry_run:

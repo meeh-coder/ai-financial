@@ -1,5 +1,4 @@
 {
-  "_comment": "Dify Workflow API 完整请求示例（四图分开传 chart_15m ~ chart_1d）",
   "endpoint": "POST http://localhost/v1/workflows/run",
   "headers": {
     "Authorization": "Bearer app-xxxxxxxxxxxxxxxx",
@@ -7,50 +6,25 @@
   },
   "body": {
     "inputs": {
-      "kline_json": "{\"symbol\":\"XAUUSD\",\"source\":\"tradingview\",\"timestamp\":\"2026-07-10T05:00:00Z\",\"timeframes\":{\"15m\":{\"count\":2,\"bars\":[{\"t\":1720612200,\"o\":2355.8,\"h\":2357.0,\"l\":2354.5,\"c\":2356.5,\"v\":10100},{\"t\":1720613100,\"o\":2356.5,\"h\":2358.2,\"l\":2355.8,\"c\":2357.8,\"v\":11800}]},\"1h\":{\"count\":2,\"bars\":[{\"t\":1720605600,\"o\":2360.8,\"h\":2363.0,\"l\":2358.0,\"c\":2361.5,\"v\":42800},{\"t\":1720609200,\"o\":2361.5,\"h\":2364.0,\"l\":2359.0,\"c\":2362.5,\"v\":43500}]},\"4h\":{\"count\":2,\"bars\":[{\"t\":1720483200,\"o\":2392.0,\"h\":2400.0,\"l\":2385.0,\"c\":2395.0,\"v\":182000},{\"t\":1720497600,\"o\":2395.0,\"h\":2405.0,\"l\":2388.0,\"c\":2400.0,\"v\":185000}]},\"1d\":{\"count\":2,\"bars\":[{\"t\":1720656000,\"o\":2505.0,\"h\":2520.0,\"l\":2500.0,\"c\":2515.0,\"v\":1040000},{\"t\":1720742400,\"o\":2515.0,\"h\":2530.0,\"l\":2510.0,\"c\":2525.0,\"v\":1050000}]}}}",
-      "position_json": "{\"account\":{\"balance\":10000,\"equity\":10070,\"margin_used\":234.0,\"free_margin\":9836.0,\"currency\":\"USD\"},\"positions\":[{\"ticket\":\"10001\",\"symbol\":\"XAUUSD\",\"side\":\"BUY\",\"lots\":0.1,\"open_price\":2340.0,\"current_price\":2357.8,\"sl\":2335.0,\"tp\":2370.0,\"profit\":178.0,\"open_time\":\"2026-07-10T02:00:00Z\"}],\"pending_orders\":[]}",
-      "chart_15m": {
-        "type": "image",
-        "transfer_method": "local_file",
-        "upload_file_id": "a1111111-1111-1111-1111-111111111111"
-      },
-      "chart_1h": {
-        "type": "image",
-        "transfer_method": "local_file",
-        "upload_file_id": "b2222222-2222-2222-2222-222222222222"
-      },
-      "chart_4h": {
-        "type": "image",
-        "transfer_method": "local_file",
-        "upload_file_id": "c3333333-3333-3333-3333-333333333333"
-      },
-      "chart_1d": {
-        "type": "image",
-        "transfer_method": "local_file",
-        "upload_file_id": "d4444444-4444-4444-4444-444444444444"
-      },
+      "kline_json": "见 sample_kline.json（需 json.dumps 成一行字符串）",
+      "position_json": "见 sample_position.json",
+      "chart_images": [
+        {"type": "image", "transfer_method": "local_file", "upload_file_id": "a1111111-1111-1111-1111-111111111111"},
+        {"type": "image", "transfer_method": "local_file", "upload_file_id": "b2222222-2222-2222-2222-222222222222"},
+        {"type": "image", "transfer_method": "local_file", "upload_file_id": "c3333333-3333-3333-3333-333333333333"},
+        {"type": "image", "transfer_method": "local_file", "upload_file_id": "d4444444-4444-4444-4444-444444444444"}
+      ],
+      "chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]",
       "risk_profile": "balanced",
       "max_risk_pct": 2
     },
     "response_mode": "blocking",
     "user": "gold-trader-001"
   },
-  "expected_response": {
-    "workflow_run_id": "wr-xxxxxxxx",
-    "task_id": "task-xxxxxxxx",
-    "data": {
-      "id": "wr-xxxxxxxx",
-      "workflow_id": "wf-xxxxxxxx",
-      "status": "succeeded",
-      "outputs": {
-        "decision_json": "{\"decision\":{\"direction\":\"LONG\",\"confidence\":0.72,\"recommended_action\":\"HOLD\",\"order_type_suggestion\":\"NONE\"},\"levels\":{\"entry_zone\":[2355.0,2358.0],\"stop_loss\":2348.0,\"take_profit\":[2370.0],\"invalidation_level\":2345.0},\"position_sizing\":{\"suggested_lots\":0.05,\"risk_amount\":200,\"risk_percent\":2.0},\"analysis\":{\"timeframe_summary\":{\"15m\":\"bullish\",\"1h\":\"bullish\",\"4h\":\"bullish\",\"1d\":\"bullish\"},\"confluence_score\":0.72,\"key_reasons\":[],\"conflicts\":[],\"chart_patterns\":[]},\"risk_warnings\":[],\"human_readable_summary\":\"...\"}"
-      },
-      "error": null,
-      "elapsed_time": 45.2,
-      "total_tokens": 12000,
-      "total_steps": 12,
-      "created_at": 1720598400,
-      "finished_at": 1720598445
-    }
-  }
+  "upload_order": [
+    "chart_images[0] = 15m 截图",
+    "chart_images[1] = 1h 截图",
+    "chart_images[2] = 4h 截图",
+    "chart_images[3] = 1d 截图"
+  ]
 }

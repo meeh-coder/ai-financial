@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WorkflowStartInputsSchemeA",
+  "type": "object",
+  "required": [
+    "kline_json",
+    "position_json",
+    "chart_images",
+    "chart_labels"
+  ],
+  "properties": {
+    "kline_json": {
+      "type": "string",
+      "description": "多周期 K 线 JSON 字符串，结构见 kline_input.schema.json"
+    },
+    "position_json": {
+      "type": "string",
+      "description": "持仓快照 JSON 字符串，结构见 position_input.schema.json"
+    },
+    "chart_images": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "Dify File List，4 张 TradingView 截图，顺序对应 chart_labels",
+      "items": {
+        "type": "object",
+        "required": ["type", "transfer_method"],
+        "properties": {
+          "type": { "const": "image" },
+          "transfer_method": { "enum": ["local_file", "remote_url"] },
+          "upload_file_id": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "chart_labels": {
+      "type": "string",
+      "description": "JSON 数组字符串，默认 [\"15m\",\"1h\",\"4h\",\"1d\"]",
+      "default": "[\"15m\",\"1h\",\"4h\",\"1d\"]"
+    },
+    "risk_profile": {
+      "type": "string",
+      "enum": ["conservative", "balanced", "aggressive"],
+      "default": "balanced"
+    },
+    "max_risk_pct": {
+      "type": "number",
+      "default": 2,
+      "minimum": 0.1,
+      "maximum": 10
+    }
+  }
+}
