@@ -1,6 +1,8 @@
 # 用户输入完整示例（方案 A：File List）
 
-工作流使用 **`chart_images` + `chart_labels`**，一次上传 4 张 TradingView 截图。
+> **最终版参数规范见 [WORKFLOW_INPUTS.md](WORKFLOW_INPUTS.md)**（推荐以此为准）
+
+工作流使用 **`chart_images` + `chart_labels`**，图片通过 **`local_file` 先上传再引用**。
 
 ---
 
