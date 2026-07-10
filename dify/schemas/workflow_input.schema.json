@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WorkflowStartInputs",
+  "description": "方案 A：chart_images File List，固定顺序 15m→1h→4h→1d，无需 chart_labels",
+  "type": "object",
+  "required": ["kline_json", "position_json", "chart_images"],
+  "properties": {
+    "kline_json": {
+      "type": "string",
+      "description": "多周期 K 线 JSON 字符串，结构见 kline_input.schema.json"
+    },
+    "position_json": {
+      "type": "string",
+      "description": "持仓快照 JSON 字符串，结构见 position_input.schema.json"
+    },
+    "chart_images": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "Dify File List。固定顺序：[0]=15m, [1]=1h, [2]=4h, [3]=1d。建议上传前将文件命名为 xau_15m.png 等以便后端校验。",
+      "items": {
+        "type": "object",
+        "required": ["type", "transfer_method"],
+        "properties": {
+          "type": { "const": "image" },
+          "transfer_method": { "enum": ["local_file", "remote_url"] },
+          "upload_file_id": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "risk_profile": {
+      "type": "string",
+      "enum": ["conservative", "balanced", "aggressive"],
+      "default": "balanced"
+    },
+    "max_risk_pct": {
+      "type": "number",
+      "default": 2,
+      "minimum": 0.1,
+      "maximum": 10
+    }
+  }
+}
