@@ -21,8 +21,11 @@ and `dify/BACKEND_INTEGRATION.md`.
   run *inside* Dify Code nodes: each file ends with `result = main(<vars>)` referencing
   Dify-injected variables, so they are NOT directly `python3`-runnable and NOT importable
   as modules (the trailing call raises `NameError`). To exercise them locally, `exec()`
-  each file's source in a namespace that predefines the input vars, then read `result`
-  (see the pipeline demo referenced in the setup PR).
+  each file's source in a namespace that predefines the input vars, then read `result`.
+- `dify/api-examples/run_pipeline_demo.py` — runnable end-to-end demo that chains all 4
+  code nodes on the sample data (validate → confluence → risk gate → merged
+  `decision_json`), using built-in mock LLM outputs for the Vision/numeric/final steps so
+  it works without any Dify/LLM: `cd dify/api-examples && python3 run_pipeline_demo.py`.
 
 ### Testing / lint / build
 - There is **no test suite, no linter config, and no build step** in this repo.
