@@ -1,6 +1,6 @@
 # Dify 本地部署：黄金交易工作流搭建手册（方案 A：File List）
 
-图表输入使用 **`chart_images`（文件列表）+ `chart_labels`**，一次上传 4 张 TradingView 截图，单个 Vision 节点完成四周期分析。
+图表输入仅使用 **`chart_images`（文件列表）**，固定顺序 15m→1h→4h→1d，**无需 `chart_labels`**。
 
 完整输入示例见 [INPUT_EXAMPLES.md](INPUT_EXAMPLES.md)。
 
@@ -57,8 +57,7 @@ dify/
 |--------|------|------|--------|------|
 | `kline_json` | 文本 Text | 是 | - | 多周期 OHLCV JSON 字符串 |
 | `position_json` | 文本 Text | 是 | - | 账户持仓 JSON 字符串 |
-| `chart_images` | **文件列表 File List** | 是 | - | 4 张 K 线截图，见下方顺序 |
-| `chart_labels` | 文本 Text | 是 | `["15m","1h","4h","1d"]` | 与上传顺序一一对应 |
+| `chart_images` | **文件列表 File List** | 是 | - | 4 张图，固定顺序 15m→1h→4h→1d |
 | `risk_profile` | 下拉 Select | 否 | `balanced` | `conservative` / `balanced` / `aggressive` |
 | `max_risk_pct` | 数字 Number | 否 | `2` | 单笔最大风险 % |
 
@@ -76,13 +75,7 @@ dify/
 第 4 张 = 1d
 ```
 
-5. 建议文件名：`xau_15m.png`, `xau_1h.png`, `xau_4h.png`, `xau_1d.png`
-
-### `chart_labels` 默认值
-
-```
-["15m","1h","4h","1d"]
-```
+5. 建议文件名：`xau_15m.png`, `xau_1h.png`, `xau_4h.png`, `xau_1d.png`（便于后端校验）
 
 ---
 
@@ -137,17 +130,7 @@ dify/
 
 > 若你的 Dify 版本视觉区只能选单文件，改用 **迭代（Iteration）** 节点遍历 `chart_images`，每轮一张图调用 Vision，最后由 Code 节点合并——多数 0.15+ 版本支持 File List 直接传入 Vision。
 
-### 6.3 Prompt 变量
-
-将 Prompt 中的 `{{#开始.chart_labels#}}` 通过变量选择器（`/` 或 `{`）替换为：
-
-```
-开始.chart_labels
-```
-
-（英文界面为 `Start.chart_labels`，以你画布上 Start 节点实际名称为准。）
-
-### 6.4 连线
+### 6.3 连线
 
 `IF(true)` → `03_Vision_All`（与 `02_数值分析` **并行**）
 
@@ -221,7 +204,7 @@ dify/
 ```
 [开始]
   │  kline_json, position_json
-  │  chart_images (×4), chart_labels
+  │  chart_images (×4，固定顺序)
   ▼
 [01_校验与预处理]
   ▼
@@ -247,9 +230,8 @@ dify/
 
 1. `kline_json` ← 粘贴 `api-examples/sample_kline.json`
 2. `position_json` ← 粘贴 `api-examples/sample_position.json`
-3. `chart_images` ← **按顺序**上传 4 张图（15m → 1h → 4h → 1d）
-4. `chart_labels` ← `["15m","1h","4h","1d"]`
-5. `risk_profile` = `balanced`，`max_risk_pct` = `2`
+3. `chart_images` ← **按 15m→1h→4h→1d 顺序**上传 4 张图
+4. `risk_profile` = `balanced`，`max_risk_pct` = `2`
 6. 运行，检查 `decision_json`
 
 ---
@@ -291,7 +273,7 @@ python dify/api-examples/run_workflow.py \
 | 问题 | 处理 |
 |------|------|
 | Vision 节点收不到图 | 确认视觉变量绑定的是 `chart_images` File List，不是单文件 |
-| 周期分析错乱 | 检查上传顺序与 `chart_labels` 是否一致 |
+| 周期分析错乱 | 检查上传顺序是否为 15m→1h→4h→1d |
 | File List 类型报错 | 列表中只能有图片，不能混入 PDF |
 | Vision 一次 4 图超限 | 换 GPT-4o；或降低图片分辨率 |
 | `validation_ok=false` | 每周期 K 线不足 20 根，补全 `sample_kline.json` 级别数据 |

@@ -96,7 +96,6 @@ Content-Type: application/json
         "upload_file_id": "d4444444-4444-4444-4444-444444444444"
       }
     ],
-    "chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]",
     "risk_profile": "balanced",
     "max_risk_pct": 2
   },
@@ -105,7 +104,7 @@ Content-Type: application/json
 }
 ```
 
-**数组顺序 = 周期顺序：** 15m → 1h → 4h → 1d
+**数组顺序固定为 15m → 1h → 4h → 1d**（无需额外 `chart_labels` 字段）
 
 ### 步骤 3（部分 Dify 版本需要）：顶层 `files` 数组
 

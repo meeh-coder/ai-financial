@@ -154,7 +154,6 @@ class DifyWorkflowClient:
         position: dict[str, Any],
         chart_images: dict[str, ChartInput] | list[ChartInput],
         *,
-        chart_labels: list[str] | None = None,
         risk_profile: str = "balanced",
         max_risk_pct: float = 2.0,
         use_remote_urls: dict[str, str] | None = None,
@@ -166,7 +165,7 @@ class DifyWorkflowClient:
                       或按 15m/1h/4h/1d 顺序的 list
         use_remote_urls: 若提供 {"15m": "https://...", ...} 则跳过 upload
         """
-        labels = chart_labels or DEFAULT_LABELS
+        labels = DEFAULT_LABELS
 
         if use_remote_urls:
             refs = [self.file_ref_remote(use_remote_urls[lb]) for lb in labels]
@@ -183,7 +182,6 @@ class DifyWorkflowClient:
             "kline_json": json.dumps(kline, ensure_ascii=False, separators=(",", ":")),
             "position_json": json.dumps(position, ensure_ascii=False, separators=(",", ":")),
             "chart_images": refs,
-            "chart_labels": json.dumps(labels, ensure_ascii=False),
             "risk_profile": risk_profile,
             "max_risk_pct": max_risk_pct,
         }

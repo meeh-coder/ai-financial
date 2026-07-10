@@ -2,7 +2,7 @@
 
 > **最终版参数规范见 [WORKFLOW_INPUTS.md](WORKFLOW_INPUTS.md)**（推荐以此为准）
 
-工作流使用 **`chart_images` + `chart_labels`**，图片通过 **`local_file` 先上传再引用**。
+工作流仅使用 **`chart_images`**，固定顺序 15m→1h→4h→1d，图片通过 **`local_file` 先上传再引用**。
 
 ---
 
@@ -12,8 +12,7 @@
 |------|------|------|--------|------|
 | `kline_json` | 文本 | 是 | - | 多周期 OHLCV JSON 字符串 |
 | `position_json` | 文本 | 是 | - | 账户持仓 JSON 字符串 |
-| `chart_images` | **文件列表** | 是 | - | 4 张截图，顺序见下 |
-| `chart_labels` | 文本 | 是 | `["15m","1h","4h","1d"]` | 与图片顺序一一对应 |
+| `chart_images` | **文件列表** | 是 | - | 4 张截图，**固定顺序** 15m→1h→4h→1d |
 | `risk_profile` | 下拉 | 否 | `balanced` | conservative / balanced / aggressive |
 | `max_risk_pct` | 数字 | 否 | `2` | 单笔最大风险 % |
 
@@ -111,18 +110,12 @@
 
 ### `chart_images`
 
-在 Dify 运行界面，点击 `chart_images` → **一次选择 4 张图**：
+在 Dify 运行界面，点击 `chart_images` → **按顺序**一次选择 4 张图：
 
-1. `xau_15m.png`
-2. `xau_1h.png`
-3. `xau_4h.png`
-4. `xau_1d.png`
-
-### `chart_labels`
-
-```
-["15m","1h","4h","1d"]
-```
+1. `xau_15m.png`（15m）
+2. `xau_1h.png`（1h）
+3. `xau_4h.png`（4h）
+4. `xau_1d.png`（1d）
 
 ### 风控
 
@@ -160,7 +153,6 @@ done
       {"type": "image", "transfer_method": "local_file", "upload_file_id": "ID_4H"},
       {"type": "image", "transfer_method": "local_file", "upload_file_id": "ID_1D"}
     ],
-    "chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]",
     "risk_profile": "balanced",
     "max_risk_pct": 2
   },
@@ -183,7 +175,7 @@ python dify/api-examples/run_workflow.py \
 
 | 现象 | 原因 | 处理 |
 |------|------|------|
-| 周期分析对错 | 上传顺序与 labels 不一致 | 固定 15m→1h→4h→1d |
+| 周期分析对错 | 上传顺序不是 15m→1h→4h→1d | 固定顺序上传 |
 | Vision 无输出 | 未绑定 `chart_images` 到视觉变量 | 见 SETUP.md 第 6 步 |
 | API 400 | `kline_json` 未转义为字符串 | 用 `json.dumps()` |
 | 校验失败 | K 线不足 20 根/周期 | 用 `sample_kline.json` |

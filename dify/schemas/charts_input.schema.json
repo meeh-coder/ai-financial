@@ -1,9 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "ChartsInputFileList",
-  "description": "方案 A：chart_images File List + chart_labels",
+  "description": "chart_images 固定顺序：15m, 1h, 4h, 1d",
   "type": "object",
-  "required": ["chart_images", "chart_labels"],
+  "required": ["chart_images"],
   "properties": {
     "chart_images": {
       "type": "array",
@@ -19,10 +19,6 @@
           "url": { "type": "string" }
         }
       }
-    },
-    "chart_labels": {
-      "type": "string",
-      "examples": ["[\"15m\",\"1h\",\"4h\",\"1d\"]"]
     }
   }
 }

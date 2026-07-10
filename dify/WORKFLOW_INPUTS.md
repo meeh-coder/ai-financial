@@ -13,8 +13,7 @@
 |--------|-----------|------|--------|------|
 | `kline_json` | 文本 Text | ✅ | - | 多周期 OHLCV，JSON **字符串** |
 | `position_json` | 文本 Text | ✅ | - | 账户持仓，JSON **字符串** |
-| `chart_images` | **文件列表 File List** | ✅ | - | 4 张图，限图片类型 |
-| `chart_labels` | 文本 Text | ✅ | `["15m","1h","4h","1d"]` | 与图片顺序对应的 JSON 数组字符串 |
+| `chart_images` | **文件列表 File List** | ✅ | - | 4 张图，**固定顺序**见下表 |
 | `risk_profile` | 下拉 Select | ❌ | `balanced` | `conservative` / `balanced` / `aggressive` |
 | `max_risk_pct` | 数字 Number | ❌ | `2` | 单笔最大风险占净值百分比 |
 
@@ -28,6 +27,8 @@
 | `[3]` | 1d | `xau_1d.png` |
 
 截图要求：TradingView XAUUSD，含 K 线主图 + 成交量副图，PNG/JPG，单张 < 2MB。
+
+**为何不需要 `chart_labels`：** Dify 的 file 对象只能传 `type` / `transfer_method` / `upload_file_id`，**不能**在 `chart_images` 里加自定义字段（如 `timeframe`）。周期由**数组下标**约定即可；后端上传时建议用 `xau_15m.png` 等文件名做校验，Vision Prompt 中已写死顺序。
 
 ---
 
@@ -181,23 +182,7 @@ user=gold-trader-001
 
 ---
 
-## 五、`chart_labels` 结构
-
-类型：**字符串**（内容是 JSON 数组的文本）
-
-```
-["15m","1h","4h","1d"]
-```
-
-API 中需转义：
-
-```json
-"chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]"
-```
-
----
-
-## 六、风控参数
+## 五、风控参数
 
 | 变量 | 类型 | 可选值 | 默认 | 说明 |
 |------|------|--------|------|------|
@@ -206,7 +191,7 @@ API 中需转义：
 
 ---
 
-## 七、API 完整请求体
+## 六、API 完整请求体
 
 ```json
 {
@@ -219,7 +204,6 @@ API 中需转义：
       {"type": "image", "transfer_method": "local_file", "upload_file_id": "ID_4H"},
       {"type": "image", "transfer_method": "local_file", "upload_file_id": "ID_1D"}
     ],
-    "chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]",
     "risk_profile": "balanced",
     "max_risk_pct": 2
   },
@@ -250,20 +234,19 @@ API 中需转义：
 
 ---
 
-## 八、Dify 控制台手动运行
+## 七、Dify 控制台手动运行
 
 | 字段 | 填法 |
 |------|------|
 | `kline_json` | 粘贴 `sample_kline.json` 全文 |
 | `position_json` | 粘贴 `sample_position.json` 全文 |
-| `chart_images` | 一次选 4 张图（15m→1h→4h→1d 顺序） |
-| `chart_labels` | `["15m","1h","4h","1d"]` |
+| `chart_images` | 一次选 4 张图（**按 15m→1h→4h→1d 顺序**） |
 | `risk_profile` | `balanced` |
 | `max_risk_pct` | `2` |
 
 ---
 
-## 九、输出参数（End 节点）
+## 八、输出参数（End 节点）
 
 | 输出名 | 类型 | 说明 |
 |--------|------|------|
@@ -300,26 +283,24 @@ Schema：`schemas/output_decision.schema.json`
 
 ---
 
-## 十、参数总览（速查）
+## 九、参数总览（速查）
 
 ```
 inputs
 ├── kline_json          string   必填   多周期 K 线 JSON
 ├── position_json       string   必填   持仓 JSON
-├── chart_images        array    必填   4 个文件引用对象（local_file）
-├── chart_labels        string   必填   '["15m","1h","4h","1d"]'
+├── chart_images        array    必填   [0]=15m [1]=1h [2]=4h [3]=1d
 ├── risk_profile        string   可选   balanced（默认）
 └── max_risk_pct        number   可选   2（默认）
 
-files[]                 array    可选   部分版本必填，variable=chart_images
-
+files[]                 array    可选   部分 Dify 版本必填
 response_mode           string   必填   blocking | streaming
-user                    string   必填   与 upload 一致的用户标识
+user                    string   必填   与 upload 一致
 ```
 
 ---
 
-## 十一、相关文件
+## 十、相关文件
 
 | 文件 | 用途 |
 |------|------|

@@ -69,7 +69,6 @@ def build_inputs(
         "kline_json": kline_json,
         "position_json": position_json,
         "chart_images": [file_ref(fid) for fid in chart_ids],
-        "chart_labels": json.dumps(labels, ensure_ascii=False),
         "risk_profile": risk_profile,
         "max_risk_pct": max_risk_pct,
     }

@@ -14,7 +14,6 @@
         {"type": "image", "transfer_method": "local_file", "upload_file_id": "c3333333-3333-3333-3333-333333333333"},
         {"type": "image", "transfer_method": "local_file", "upload_file_id": "d4444444-4444-4444-4444-444444444444"}
       ],
-      "chart_labels": "[\"15m\",\"1h\",\"4h\",\"1d\"]",
       "risk_profile": "balanced",
       "max_risk_pct": 2
     },
