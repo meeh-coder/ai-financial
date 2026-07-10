@@ -1,0 +1,4 @@
+# Python dependencies for the local Dify workflow client + demo harness.
+# Only the API-client scripts in dify/api-examples/ need a third-party package.
+# The dify/code-nodes/ scripts are stdlib-only (run inside Dify's sandbox).
+requests>=2.28
