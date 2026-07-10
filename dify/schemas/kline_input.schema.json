@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TradingViewMultiTimeframeKline",
+  "type": "object",
+  "required": ["symbol", "source", "timestamp", "timeframes"],
+  "properties": {
+    "symbol": {
+      "type": "string",
+      "description": "交易品种，如 XAUUSD、GOLD",
+      "examples": ["XAUUSD"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["tradingview"],
+      "description": "数据来源固定为 tradingview"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "数据快照时间，ISO8601"
+    },
+    "timeframes": {
+      "type": "object",
+      "required": ["15m", "1h", "4h", "1d"],
+      "properties": {
+        "15m": { "$ref": "#/definitions/timeframeBars" },
+        "1h": { "$ref": "#/definitions/timeframeBars" },
+        "4h": { "$ref": "#/definitions/timeframeBars" },
+        "1d": { "$ref": "#/definitions/timeframeBars" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "bar": {
+      "type": "object",
+      "required": ["t", "o", "h", "l", "c", "v"],
+      "properties": {
+        "t": { "type": "integer", "description": "Unix 时间戳（秒）" },
+        "o": { "type": "number", "description": "开盘价 open" },
+        "h": { "type": "number", "description": "最高价 high" },
+        "l": { "type": "number", "description": "最低价 low" },
+        "c": { "type": "number", "description": "收盘价 close" },
+        "v": { "type": "number", "description": "成交量 volume" }
+      }
+    },
+    "timeframeBars": {
+      "type": "object",
+      "required": ["bars", "count"],
+      "properties": {
+        "bars": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/bar" },
+          "minItems": 20,
+          "description": "K线数组，按时间升序，最新一根在末尾"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 20,
+          "description": "bars 数量，应与 bars.length 一致"
+        }
+      }
+    }
+  }
+}

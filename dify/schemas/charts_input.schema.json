@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChartsInputFileList",
+  "description": "方案 A：chart_images File List + chart_labels",
+  "type": "object",
+  "required": ["chart_images", "chart_labels"],
+  "properties": {
+    "chart_images": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["type", "transfer_method"],
+        "properties": {
+          "type": { "const": "image" },
+          "transfer_method": { "enum": ["local_file", "remote_url"] },
+          "upload_file_id": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "chart_labels": {
+      "type": "string",
+      "examples": ["[\"15m\",\"1h\",\"4h\",\"1d\"]"]
+    }
+  }
+}
