@@ -7,7 +7,7 @@
 本地 Dify 部署的黄金交易分析工作流（**方案 A：chart_images File List**），详见：
 
 - [dify/SETUP.md](dify/SETUP.md) — 逐步搭建手册
-- [dify/WORKFLOW_INPUTS.md](dify/WORKFLOW_INPUTS.md) — **Dify 输入参数规范（最终版）**
+- [dify/WORKFLOW_INPUTS.md](dify/WORKFLOW_INPUTS.md) — **输入参数 + 完整示例 + 脚本（最终版）**
 - [dify/BACKEND_INTEGRATION.md](dify/BACKEND_INTEGRATION.md) — 后端如何把图片传给 Dify LLM
 - [dify/code-nodes/](dify/code-nodes/) — Code 节点 Python 脚本
 - [dify/prompts/](dify/prompts/) — LLM Prompt 模板

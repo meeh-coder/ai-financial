@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-本地 Dify 工作流调用（方案 A：chart_images File List）
+命令行调用 Dify 黄金交易工作流（薄封装，基于 dify_client.py）
 
 用法:
+  pip install -r requirements.txt
   export DIFY_BASE_URL=http://localhost
   export DIFY_API_KEY=app-xxxxxxxx
 
   python run_workflow.py \\
     --charts ./charts/xau_15m.png ./charts/xau_1h.png ./charts/xau_4h.png ./charts/xau_1d.png
 
-  # 只打印请求体
   python run_workflow.py --dry-run --charts ./charts/*.png
 """
 
@@ -21,35 +21,11 @@ import os
 import sys
 from pathlib import Path
 
-import requests
-
-BASE_URL = os.getenv("DIFY_BASE_URL", "http://localhost").rstrip("/")
-API_KEY = os.getenv("DIFY_API_KEY", "")
-USER_ID = os.getenv("DIFY_USER_ID", "gold-trader-001")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dify_client import DifyWorkflowClient, _build_files_array
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_LABELS = ["15m", "1h", "4h", "1d"]
-
-
-def upload_image(file_path: Path) -> str:
-    url = f"{BASE_URL}/v1/files/upload"
-    headers = {"Authorization": f"Bearer {API_KEY}"}
-    suffix = file_path.suffix.lower()
-    mime = "image/png" if suffix == ".png" else "image/jpeg"
-    with file_path.open("rb") as f:
-        files = {"file": (file_path.name, f, mime)}
-        data = {"user": USER_ID}
-        resp = requests.post(url, headers=headers, files=files, data=data, timeout=60)
-    resp.raise_for_status()
-    return resp.json()["id"]
-
-
-def file_ref(upload_id: str) -> dict:
-    return {
-        "type": "image",
-        "transfer_method": "local_file",
-        "upload_file_id": upload_id,
-    }
+CHART_ORDER = ["15m", "1h", "4h", "1d"]
 
 
 def load_text_json(path: Path) -> str:
@@ -57,41 +33,11 @@ def load_text_json(path: Path) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
-def build_inputs(
-    kline_json: str,
-    position_json: str,
-    chart_ids: list[str],
-    labels: list[str],
-    risk_profile: str,
-    max_risk_pct: float,
-) -> dict:
-    return {
-        "kline_json": kline_json,
-        "position_json": position_json,
-        "chart_images": [file_ref(fid) for fid in chart_ids],
-        "risk_profile": risk_profile,
-        "max_risk_pct": max_risk_pct,
-    }
-
-
-def run_workflow(inputs: dict) -> dict:
-    url = f"{BASE_URL}/v1/workflows/run"
-    headers = {
-        "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json",
-    }
-    body = {
-        "inputs": inputs,
-        "response_mode": "blocking",
-        "user": USER_ID,
-    }
-    resp = requests.post(url, headers=headers, json=body, timeout=300)
-    resp.raise_for_status()
-    return resp.json()
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="调用 Dify 黄金交易工作流（方案 A）")
+def main() -> None:
+    parser = argparse.ArgumentParser(description="调用 Dify 黄金交易工作流")
+    parser.add_argument("--base-url", default=os.getenv("DIFY_BASE_URL", "http://localhost"))
+    parser.add_argument("--api-key", default=os.getenv("DIFY_API_KEY", ""))
+    parser.add_argument("--user-id", default=os.getenv("DIFY_USER_ID", "gold-trader-001"))
     parser.add_argument("--kline", type=Path, default=ROOT / "sample_kline.json")
     parser.add_argument("--position", type=Path, default=ROOT / "sample_position.json")
     parser.add_argument(
@@ -101,20 +47,11 @@ def parse_args() -> argparse.Namespace:
         metavar="PNG",
         help="按 15m 1h 4h 1d 顺序传 4 张截图",
     )
-    parser.add_argument(
-        "--labels",
-        nargs=4,
-        default=DEFAULT_LABELS,
-        help="周期标签，默认: 15m 1h 4h 1d",
-    )
     parser.add_argument("--risk-profile", default="balanced")
     parser.add_argument("--max-risk-pct", type=float, default=2.0)
-    parser.add_argument("--dry-run", action="store_true", help="只打印请求体")
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = parse_args()
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--no-files-array", action="store_true")
+    args = parser.parse_args()
 
     if not args.charts:
         print("必须提供 4 张图: --charts 15m.png 1h.png 4h.png 1d.png", file=sys.stderr)
@@ -124,33 +61,54 @@ def main() -> None:
     position_json = load_text_json(args.position)
 
     if args.dry_run:
-        chart_ids = [f"<upload-id-{label}>" for label in args.labels]
+        chart_refs = [
+            {"type": "image", "transfer_method": "local_file", "upload_file_id": f"<id-{lb}>"}
+            for lb in CHART_ORDER
+        ]
     else:
-        if not API_KEY:
+        if not args.api_key:
             print("请设置 DIFY_API_KEY", file=sys.stderr)
             sys.exit(1)
-        chart_ids = [upload_image(p) for p in args.charts]
+        client = DifyWorkflowClient(
+            base_url=args.base_url,
+            api_key=args.api_key,
+            user_id=args.user_id,
+        )
+        chart_refs = []
+        for lb, path in zip(CHART_ORDER, args.charts):
+            fid = client.upload_image(path, filename=f"xau_{lb}.png")
+            chart_refs.append(client.file_ref_local(fid))
+            print(f"已上传 {lb}: {fid}")
 
-    inputs = build_inputs(
-        kline_json, position_json, chart_ids, list(args.labels),
-        args.risk_profile, args.max_risk_pct,
-    )
+    inputs = {
+        "kline_json": kline_json,
+        "position_json": position_json,
+        "chart_images": chart_refs,
+        "risk_profile": args.risk_profile,
+        "max_risk_pct": args.max_risk_pct,
+    }
 
-    payload = {"inputs": inputs, "response_mode": "blocking", "user": USER_ID}
-    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    body = {
+        "inputs": inputs,
+        "response_mode": "blocking",
+        "user": args.user_id,
+    }
+    if not args.no_files_array:
+        body["files"] = _build_files_array("chart_images", chart_refs)
+
+    print(json.dumps(body, ensure_ascii=False, indent=2))
 
     if args.dry_run:
         return
 
-    result = run_workflow(inputs)
+    result = client.run_workflow(inputs)
     print("\n=== Response ===")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
-    outputs = result.get("data", {}).get("outputs", {})
-    if "decision_json" in outputs:
-        decision = json.loads(outputs["decision_json"])
-        print("\n=== Parsed decision ===")
-        print(json.dumps(decision, ensure_ascii=False, indent=2))
+    decision_str = result.get("data", {}).get("outputs", {}).get("decision_json")
+    if decision_str:
+        print("\n=== decision ===")
+        print(json.dumps(json.loads(decision_str), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
