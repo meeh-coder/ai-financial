@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChartsInputMerged",
+  "description": "合并后的图表输入。方案A用 File List；方案B用单张拼图；方案C用 API 时的 charts 数组。",
+  "oneOf": [
+    {
+      "title": "方案A - File List（推荐合并方式）",
+      "type": "object",
+      "required": ["chart_images", "chart_labels"],
+      "properties": {
+        "chart_images": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Dify Start 节点 File List 类型，4 张图片",
+          "items": {
+            "type": "object",
+            "required": ["type", "transfer_method", "upload_file_id"],
+            "properties": {
+              "type": { "const": "image" },
+              "transfer_method": { "enum": ["local_file", "remote_url"] },
+              "upload_file_id": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        },
+        "chart_labels": {
+          "type": "string",
+          "description": "与上传顺序对应的周期标签 JSON 数组",
+          "examples": ["[\"15m\",\"1h\",\"4h\",\"1d\"]"]
+        }
+      }
+    },
+    {
+      "title": "方案B - 单张拼图",
+      "type": "object",
+      "required": ["chart_combined"],
+      "properties": {
+        "chart_combined": {
+          "type": "object",
+          "description": "四周期拼在一张图里，左上角标注 15m/1h/4h/1d",
+          "required": ["type", "transfer_method"],
+          "properties": {
+            "type": { "const": "image" },
+            "transfer_method": { "enum": ["local_file", "remote_url"] },
+            "upload_file_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "title": "方案C - charts_json 文本（API 友好）",
+      "type": "object",
+      "required": ["charts_json"],
+      "properties": {
+        "charts_json": {
+          "type": "string",
+          "description": "JSON 字符串，内含各周期 file 引用",
+          "examples": [
+            "{\"charts\":[{\"timeframe\":\"15m\",\"file\":{\"type\":\"image\",\"transfer_method\":\"local_file\",\"upload_file_id\":\"xxx\"}}]}"
+          ]
+        }
+      }
+    }
+  ]
+}

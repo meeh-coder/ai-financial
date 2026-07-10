@@ -7,6 +7,7 @@
 本地 Dify 部署的黄金交易分析工作流，详见：
 
 - [dify/SETUP.md](dify/SETUP.md) — 逐步搭建手册
+- [dify/INPUT_EXAMPLES.md](dify/INPUT_EXAMPLES.md) — **用户输入完整示例（含 chart 合并方案）**
 - [dify/code-nodes/](dify/code-nodes/) — Code 节点 Python 脚本
 - [dify/prompts/](dify/prompts/) — LLM Prompt 模板
 - [dify/schemas/](dify/schemas/) — 输入输出 JSON Schema
