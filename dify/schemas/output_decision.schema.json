@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GoldTradingDecision",
+  "type": "object",
+  "required": [
+    "decision",
+    "levels",
+    "position_sizing",
+    "analysis",
+    "risk_warnings",
+    "human_readable_summary"
+  ],
+  "properties": {
+    "decision": {
+      "type": "object",
+      "required": [
+        "direction",
+        "confidence",
+        "recommended_action",
+        "order_type_suggestion"
+      ],
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": ["LONG", "SHORT", "NEUTRAL"]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recommended_action": {
+          "type": "string",
+          "enum": ["OPEN", "ADD", "REDUCE", "CLOSE", "HOLD", "WAIT"]
+        },
+        "order_type_suggestion": {
+          "type": "string",
+          "enum": ["MARKET", "LIMIT", "STOP", "NONE"]
+        }
+      }
+    },
+    "levels": {
+      "type": "object",
+      "required": ["entry_zone", "stop_loss", "take_profit", "invalidation_level"],
+      "properties": {
+        "entry_zone": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "stop_loss": { "type": "number" },
+        "take_profit": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "invalidation_level": { "type": "number" }
+      }
+    },
+    "position_sizing": {
+      "type": "object",
+      "required": ["suggested_lots", "risk_amount", "risk_percent"],
+      "properties": {
+        "suggested_lots": { "type": "number", "minimum": 0 },
+        "risk_amount": { "type": "number", "minimum": 0 },
+        "risk_percent": { "type": "number", "minimum": 0 }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "timeframe_summary",
+        "confluence_score",
+        "key_reasons",
+        "conflicts",
+        "chart_patterns"
+      ],
+      "properties": {
+        "timeframe_summary": {
+          "type": "object",
+          "properties": {
+            "15m": { "type": "string" },
+            "1h": { "type": "string" },
+            "4h": { "type": "string" },
+            "1d": { "type": "string" }
+          }
+        },
+        "confluence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "key_reasons": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "chart_patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "risk_warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "human_readable_summary": {
+      "type": "string"
+    }
+  }
+}

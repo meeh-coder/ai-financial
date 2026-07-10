@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AccountPositionSnapshot",
+  "type": "object",
+  "required": ["account", "positions", "pending_orders"],
+  "properties": {
+    "account": {
+      "type": "object",
+      "required": ["balance", "equity", "margin_used", "free_margin"],
+      "properties": {
+        "balance": { "type": "number", "description": "账户余额" },
+        "equity": { "type": "number", "description": "净值" },
+        "margin_used": { "type": "number", "description": "已用保证金" },
+        "free_margin": { "type": "number", "description": "可用保证金" },
+        "currency": { "type": "string", "default": "USD" }
+      }
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ticket", "symbol", "side", "lots", "open_price"],
+        "properties": {
+          "ticket": { "type": "string" },
+          "symbol": { "type": "string" },
+          "side": { "type": "string", "enum": ["BUY", "SELL"] },
+          "lots": { "type": "number", "minimum": 0 },
+          "open_price": { "type": "number" },
+          "current_price": { "type": "number" },
+          "sl": { "type": ["number", "null"] },
+          "tp": { "type": ["number", "null"] },
+          "profit": { "type": "number" },
+          "open_time": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "pending_orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ticket", "symbol", "side", "order_type", "lots", "price"],
+        "properties": {
+          "ticket": { "type": "string" },
+          "symbol": { "type": "string" },
+          "side": { "type": "string", "enum": ["BUY", "SELL"] },
+          "order_type": {
+            "type": "string",
+            "enum": ["LIMIT", "STOP", "STOP_LIMIT"]
+          },
+          "lots": { "type": "number" },
+          "price": { "type": "number" },
+          "sl": { "type": ["number", "null"] },
+          "tp": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}
